@@ -5,6 +5,7 @@ from urllib.request import urlretrieve
 from pathlib import Path
 from scipy.sparse import csr_matrix
 from glob import glob
+from pathlib import Path
 
 
 def _load_config(dataset):
@@ -19,7 +20,8 @@ def _discover_datasets():
     dataset_name then task name, mirroring the structure eval.py expects:
     DATASETS[dataset_name][task] -> config dict."""
     datasets = {}
-    for cfg_path in sorted(glob("data/*/config.json")):
+    data_dir = str(Path(__file__).parent.absolute()) + "/data/"
+    for cfg_path in sorted(glob(data_dir + "*/config.json")):
         cfg = json.loads(Path(cfg_path).read_text())
         dataset_name = cfg.get("dataset_name", Path(cfg_path).parent.name)
         task = cfg.get("task")
@@ -27,7 +29,7 @@ def _discover_datasets():
             datasets[dataset_name] = {}
         datasets[dataset_name][task] = cfg
         # Store the folder name so get_fn can locate the file
-        datasets[dataset_name][task]["_folder"] = Path(cfg_path).parent.name
+        datasets[dataset_name][task]["_folder"] = data_dir + Path(cfg_path).parent.name
     return datasets
 
 
